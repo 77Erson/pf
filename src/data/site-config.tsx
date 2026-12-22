@@ -14,6 +14,10 @@ export interface SiteConfig {
   email: string;
   phone: string;
   location: string;
+  whatsapp: string;
+  /** Calendly link used by every "Book a call" button and the contact page embed. */
+  bookingUrl: string;
+  fiverrUrl: string;
   social: {
     name: string;
     url: string;
@@ -22,19 +26,23 @@ export interface SiteConfig {
   navLinks: {
     name: string;
     href: string;
+    children?: { name: string; href: string; description: string }[];
   }[];
 }
 
 export const siteConfig: SiteConfig = {
-  name: "Erson",
+  name: "erson.studio",
   alias: "Erson",
-  title: "Brand Content Strategist & Video Editor",
+  title: "Personal-Brand Partner for Coaches & Experts",
   description:
-    "Helping businesses turn raw footage into content that drives watch time, conversions, and brand recall.",
-  url: "https://erson.studio",
+    "Strategy, scripts, directed shoots, editing and posting for coaches, consultants and experts. You show up on camera twice a month.",
+  url: "https://www.erson.studio",
   email: "contact@erson.studio",
   phone: "+977 9825968458",
-  location: "Based in Nepal, flexible with clients worldwide",
+  location: "Kathmandu, Nepal · working with clients in US, UK, CA & AU time zones",
+  whatsapp: "9779825968458",
+  bookingUrl: "https://calendly.com/erson/consultation-meeting",
+  fiverrUrl: "https://www.fiverr.com/erson77",
   social: [
     {
       name: "Instagram",
@@ -53,12 +61,11 @@ export const siteConfig: SiteConfig = {
     },
   ],
   navLinks: [
-    { name: "Home", href: "/#home" },
-    { name: "Services", href: "/#services" },
-    { name: "Case study", href: "/#blogs" },
-    { name: "Projects", href: "/#work" },
-    { name: "About", href: "/#about" },
-    { name: "Contact", href: "/#contact" },
+    { name: "For coaches", href: "/coaches" },
+    { name: "Work", href: "/work" },
+    { name: "Services", href: "/services" },
+    { name: "Case studies", href: "/blogs" },
+    { name: "About", href: "/about" },
   ],
 };
 

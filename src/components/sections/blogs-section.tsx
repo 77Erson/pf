@@ -1,62 +1,39 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { blogsData } from "@/data/blogs";
 import { BlogCard } from "@/components/ui/blog-card";
+import { SectionHeader } from "@/components/ui/section-header";
 
-export function BlogsSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  // Display top featured blogs on homepage
+export function BlogsSection({ index = "05" }: { index?: string }) {
   const featuredBlogs = blogsData.slice(0, 3);
 
   return (
-    <section id="blogs" className="section bg-secondary/30" ref={ref}>
+    <section id="case-studies" className="section">
       <div className="container-custom">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16 max-w-3xl mx-auto"
-        >
-          <span className="text-accent text-sm font-medium uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/20">
-            Case Studies
-          </span>
-          <h2 className="section-heading mt-4">
-            Insights & <span className="text-accent">Breakdowns</span>
-          </h2>
-          <p className="section-subheading mx-auto mt-4">
-            Deep dives into retention editing, post-production workflows, and building a high-impact brand visual identity.
-          </p>
-        </motion.div>
+        <SectionHeader
+          index={index}
+          label="Case studies"
+          title={
+            <>
+              Receipts, <span className="text-accent">not advice.</span>
+            </>
+          }
+          description="Breakdowns of real projects: what we changed, why, and what happened to the numbers."
+          aside={
+            <Link href="/blogs" className="btn-outline">
+              All case studies
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+        />
 
-        {/* Blog Cards Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {featuredBlogs.map((blog, index) => (
             <BlogCard key={blog.id} blog={blog} index={index} />
           ))}
         </div>
-
-        {/* View All Blogs CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="mt-14 text-center"
-        >
-          <Link
-            href="/blogs"
-            className="btn-accent inline-flex items-center gap-2 text-sm"
-          >
-            <span>Explore All Articles</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </motion.div>
       </div>
     </section>
   );

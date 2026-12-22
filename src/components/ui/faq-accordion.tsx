@@ -49,7 +49,7 @@ export function FAQAccordion({
           return (
             <div
               key={index}
-              className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-soft transition-all duration-300 hover:border-accent/40"
+              className="rounded-lg bg-card border border-border/80 overflow-hidden shadow-soft transition-all duration-300 hover:border-accent/40"
             >
               <button
                 type="button"

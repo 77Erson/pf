@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, Calendar, Clock, Eye, Tag, MessageSquare, Film, Building2, Globe, TrendingUp, ExternalLink } from "lucide-react";
 import { blogsData } from "@/data/blogs";
 import { getBlogBySlug, getAllBlogs } from "@/lib/supabase/blogs-service";
+import { safeEmbedUrl, safeHttpUrl, safeJsonLd } from "@/lib/security";
+import { HooksBand } from "@/components/sections/lead-magnet";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ScrollToTop } from "@/components/ui/scroll-to-top";
@@ -32,21 +34,21 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
 
   if (!blog) {
     return {
-      title: "Blog Not Found | Erson",
+      title: "Article not found",
     };
   }
 
   return {
-    title: `${blog.title} | Erson`,
+    title: blog.title,
     description: blog.excerpt,
     openGraph: {
       title: blog.title,
       description: blog.excerpt,
-      url: `https://erson.studio/blogs/${blog.slug}`,
+      url: `https://www.erson.studio/blogs/${blog.slug}`,
       images: [{ url: blog.coverImage }],
     },
     alternates: {
-      canonical: `https://erson.studio/blogs/${blog.slug}`,
+      canonical: `https://www.erson.studio/blogs/${blog.slug}`,
     },
   };
 }
@@ -70,7 +72,7 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(blogSchema) }}
       />
       <Navbar />
       <main className="relative overflow-hidden min-h-screen pt-28 pb-16">
@@ -139,7 +141,7 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
 
             {/* Featured Brand Card (Brand Name, Social Media Link & Stats) */}
             {blog.brand && (blog.brand.name || blog.brand.socialLink || blog.brand.stats) && (
-              <div className="mt-6 p-5 rounded-2xl bg-gradient-to-r from-accent/10 via-card to-card border border-accent/25 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="mt-6 p-5 rounded-lg bg-gradient-to-r from-accent/10 via-card to-card border border-accent/25 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-accent" />
@@ -161,9 +163,9 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
                       {blog.brand.stats}
                     </span>
                   )}
-                  {blog.brand.socialLink && (
+                  {safeHttpUrl(blog.brand.socialLink) && (
                     <a
-                      href={blog.brand.socialLink}
+                      href={safeHttpUrl(blog.brand.socialLink)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent/90 text-accent-foreground text-xs font-bold transition-all shadow-sm"
@@ -180,17 +182,18 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
 
           {/* Highlight Video (If present) */}
           {blog.videoUrl && (
-            <div className="relative aspect-video w-full rounded-3xl overflow-hidden mb-12 border border-border shadow-soft-lg bg-black">
-              {blog.videoUrl.includes("youtube") || blog.videoUrl.includes("vimeo") ? (
+            <div className="relative aspect-video w-full rounded-lg overflow-hidden mb-12 border border-border shadow-soft-lg bg-black">
+              {safeEmbedUrl(blog.videoUrl) ? (
                 <iframe
-                  src={blog.videoUrl}
+                  src={safeEmbedUrl(blog.videoUrl)}
+                  title={blog.title}
                   className="w-full h-full border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
               ) : (
                 <video
-                  src={blog.videoUrl}
+                  src={safeHttpUrl(blog.videoUrl)}
                   controls
                   controlsList="nodownload"
                   className="w-full h-full object-cover"
@@ -201,7 +204,7 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
 
           {/* Featured Cover Image */}
           {!blog.videoUrl && blog.coverImage && (
-            <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden mb-12 border border-border shadow-soft-lg bg-secondary">
+            <div className="relative aspect-[16/9] w-full rounded-lg overflow-hidden mb-12 border border-border shadow-soft-lg bg-secondary">
               <Image
                 src={blog.coverImage}
                 alt={blog.title}
@@ -216,7 +219,7 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
           <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8 text-foreground">
             {/* Introduction */}
             {blog.content.introduction && (
-              <p className="text-lg leading-relaxed font-medium text-foreground/90 bg-secondary/50 p-6 rounded-2xl border-l-4 border-accent">
+              <p className="text-lg leading-relaxed font-medium text-foreground/90 bg-secondary/50 p-6 rounded-lg border-l-4 border-accent">
                 {blog.content.introduction}
               </p>
             )}
@@ -242,7 +245,7 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
 
                 {/* Section Image */}
                 {section.imageUrl && (
-                  <div className="relative aspect-video w-full rounded-2xl overflow-hidden my-6 border border-border bg-secondary">
+                  <div className="relative aspect-video w-full rounded-lg overflow-hidden my-6 border border-border bg-secondary">
                     <Image
                       src={section.imageUrl}
                       alt={section.heading}
@@ -254,11 +257,11 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
 
                 {/* Section Video */}
                 {section.videoUrl && (
-                  <div className="relative aspect-video w-full rounded-2xl overflow-hidden my-6 border border-border bg-black">
-                    {section.videoUrl.includes("youtube") || section.videoUrl.includes("vimeo") ? (
-                      <iframe src={section.videoUrl} className="w-full h-full border-0" allowFullScreen />
+                  <div className="relative aspect-video w-full rounded-lg overflow-hidden my-6 border border-border bg-black">
+                    {safeEmbedUrl(section.videoUrl) ? (
+                      <iframe src={safeEmbedUrl(section.videoUrl)} title={section.heading} className="w-full h-full border-0" allowFullScreen />
                     ) : (
-                      <video src={section.videoUrl} controls className="w-full h-full object-cover" />
+                      <video src={safeHttpUrl(section.videoUrl)} controls className="w-full h-full object-cover" />
                     )}
                   </div>
                 )}
@@ -303,20 +306,20 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
           )}
 
           {/* CTA Box */}
-          <div className="p-8 rounded-3xl bg-gradient-to-br from-accent/15 via-accent/5 to-transparent border border-accent/30 text-center space-y-4 my-12">
+          <div className="p-8 rounded-lg bg-gradient-to-br from-accent/15 via-accent/5 to-transparent border border-accent/30 text-center space-y-4 my-12">
             <h3 className="font-display text-2xl font-bold">
-              Ready to Upgrade Your Brand Video Content?
+              Want results like this for your brand?
             </h3>
             <p className="text-sm text-muted-foreground max-w-xl mx-auto">
-              Turn your raw footage into retention-driven assets that build brand identity and drive client conversions.
+              Strategy, scripts, directed shoots, editing and posting for coaches and experts. Start with a call or a free brand audit.
             </p>
             <div className="pt-2">
               <a
-                href="/#contact"
+                href="/contact"
                 className="btn-accent inline-flex items-center gap-2 text-sm"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>Discuss Your Project With Erson</span>
+                <span>Book a call</span>
               </a>
             </div>
           </div>
@@ -336,6 +339,7 @@ export default async function SingleBlogPage({ params }: BlogPageProps) {
           )}
         </article>
       </main>
+      <HooksBand />
       <Footer />
       <ScrollToTop />
     </>

@@ -2,55 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  erson.studio palette — "mission control × Kathmandu workshop"
+  Ink #0E0F12 · Graphite #1B1D22 · Paper #F3EEE4 · Brick #8E3F28
+  Countdown Orange #FF5A1F (brand only) · Marigold #F5B731 · Build Green #3DDC97 · Market Pink #FF4F9A
+*/
 @layer base {
   :root {
-    /* Light mode - warm, clean aesthetic */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 8%;
-    
-    --primary: 0 0% 8%;
-    --primary-foreground: 0 0% 100%;
-    
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 8%;
-    
-    --muted: 0 0% 92%;
-    --muted-foreground: 0 0% 45%;
-    
-    /* Warm amber accent - matches original site */
-    --accent: 35 100% 50%;
-    --accent-foreground: 0 0% 100%;
-    
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
-    
-    --border: 0 0% 90%;
-    --ring: 35 100% 50%;
+    /* Light mode — the "on paper" version */
+    --background: 40 38% 92%;
+    --foreground: 228 13% 6%;
+
+    --primary: 228 13% 6%;
+    --primary-foreground: 40 38% 92%;
+
+    --secondary: 40 28% 87%;
+    --secondary-foreground: 228 13% 6%;
+
+    --muted: 40 22% 84%;
+    --muted-foreground: 225 7% 34%;
+
+    /* Slightly deeper orange so it holds contrast on paper */
+    --accent: 16 92% 48%;
+    --accent-foreground: 228 13% 6%;
+
+    --card: 40 50% 96%;
+    --card-foreground: 228 13% 6%;
+
+    --panel: 228 13% 6%;
+    --panel-foreground: 40 38% 92%;
+
+    --border: 228 10% 6% / 0.14;
+    --ring: 16 92% 48%;
   }
 
   .dark {
-    /* Dark mode - deep, cinematic feel */
-    --background: 0 0% 4%;
-    --foreground: 0 0% 95%;
-    
-    --primary: 0 0% 95%;
-    --primary-foreground: 0 0% 4%;
-    
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 95%;
-    
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 60%;
-    
-    /* Warm amber accent */
-    --accent: 35 100% 55%;
-    --accent-foreground: 0 0% 4%;
-    
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 95%;
-    
-    --border: 0 0% 18%;
-    --ring: 35 100% 55%;
+    /* Dark mode — the control room */
+    --background: 228 13% 6%;
+    --foreground: 40 38% 92%;
+
+    --primary: 40 38% 92%;
+    --primary-foreground: 228 13% 6%;
+
+    --secondary: 225 11% 9%;
+    --secondary-foreground: 40 38% 92%;
+
+    --muted: 223 10% 16%;
+    --muted-foreground: 40 7% 64%;
+
+    --accent: 16 100% 56%;
+    --accent-foreground: 228 13% 6%;
+
+    --card: 223 11% 12%;
+    --card-foreground: 40 38% 92%;
+
+    --panel: 0 0% 0%;
+    --panel-foreground: 40 38% 92%;
+
+    --border: 40 38% 92% / 0.12;
+    --ring: 16 100% 56%;
   }
 
   * {
@@ -59,132 +69,153 @@
 
   html {
     @apply scroll-smooth;
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground antialiased font-sans;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  /* Custom scrollbar */
+  ::selection {
+    background: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+  }
+
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-transparent;
+    @apply bg-background;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/20 rounded-full;
+    @apply bg-muted;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/30;
+    @apply bg-accent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  /* Glass morphism effect */
   .glass {
-    @apply backdrop-blur-xl bg-background/80 border border-border/50;
+    @apply backdrop-blur-xl bg-background/85 border-b border-border;
   }
 
-  /* Gradient text */
   .gradient-text {
-    @apply bg-gradient-to-r from-foreground via-foreground to-accent bg-clip-text text-transparent;
+    @apply text-accent;
   }
 
-  /* Accent gradient */
-  .gradient-accent {
-    @apply bg-gradient-to-r from-accent to-orange-400;
-  }
-
-  /* Glow effect on hover */
-  .glow-hover {
-    @apply transition-shadow duration-300;
-  }
-
-  .glow-hover:hover {
-    @apply shadow-glow-accent;
-  }
-
-  /* Card hover effect */
   .card-hover {
     @apply transition-all duration-300 ease-out;
   }
 
   .card-hover:hover {
-    @apply -translate-y-1 shadow-soft-lg;
+    @apply -translate-y-1 border-accent/50;
   }
 
-  /* Button base styles */
+  /* Buttons — squared, mono-labelled, like control-panel keys */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-primary text-primary-foreground hover:opacity-90 hover:shadow-soft-lg;
+    @apply btn bg-primary text-primary-foreground hover:opacity-90;
   }
 
   .btn-secondary {
-    @apply btn bg-secondary text-secondary-foreground hover:bg-secondary/80;
+    @apply btn bg-secondary text-secondary-foreground hover:bg-muted;
   }
 
   .btn-accent {
-    @apply btn gradient-accent text-white hover:shadow-glow-accent;
+    @apply btn bg-accent text-accent-foreground hover:brightness-110;
   }
 
   .btn-outline {
-    @apply btn border-2 border-primary/20 bg-transparent hover:border-primary/40 hover:bg-primary/5;
+    @apply btn border border-foreground/25 bg-transparent text-foreground hover:border-accent hover:text-accent;
   }
 
-  /* Section styles */
+  .label-mono {
+    @apply font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground;
+  }
+
   .section {
-    @apply py-20 md:py-32;
+    @apply py-20 md:py-28;
   }
 
   .section-heading {
-    @apply font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight;
+    @apply font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.05];
   }
 
   .section-subheading {
-    @apply text-muted-foreground text-lg md:text-xl max-w-2xl;
+    @apply text-muted-foreground text-lg md:text-xl max-w-2xl leading-relaxed;
   }
 
-  /* Container */
   .container-custom {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .panel {
+    @apply rounded-lg border border-border bg-card;
   }
 }
 
 @layer utilities {
-  /* Grain texture overlay */
-  .grain {
-    position: relative;
+  /* Mission-control grid */
+  .bg-control-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--foreground) / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--foreground) / 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
   }
 
-  .grain::before {
-    content: "";
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    right: -50%;
-    bottom: -50%;
-    width: 200%;
-    height: 200%;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.03;
-    pointer-events: none;
-    animation: grain 8s steps(10) infinite;
+  /* Dhaka weave stripe, used as a thin accent band */
+  .bg-dhaka {
+    background-image: repeating-linear-gradient(
+      90deg,
+      #8e3f28 0 14px,
+      #0e0f12 14px 18px,
+      #ff5a1f 18px 26px,
+      #0e0f12 26px 30px,
+      #f5b731 30px 34px,
+      #0e0f12 34px 38px
+    );
   }
 
-  .dark .grain::before {
-    opacity: 0.05;
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Hide scrollbar but keep functionality */
+  .signal-dot {
+    animation: signal-pulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes signal-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -194,14 +225,12 @@
     display: none;
   }
 
-  /* Text balance */
   .text-balance {
     text-wrap: balance;
   }
 
-  /* Organizations ticker animation */
   .animate-organization-scroll {
-    animation: organization-scroll 24s linear infinite;
+    animation: organization-scroll 32s linear infinite;
   }
 
   .organization-ticker:hover .animate-organization-scroll {

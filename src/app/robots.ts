@@ -24,8 +24,8 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
-    sitemap: "https://erson.studio/sitemap.xml",
-    host: "https://erson.studio",
+    sitemap: "https://www.erson.studio/sitemap.xml",
+    host: "https://www.erson.studio",
   };
 }
 

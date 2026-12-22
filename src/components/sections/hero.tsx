@@ -1,153 +1,189 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, Play, Sparkles } from "lucide-react";
-import { siteConfig } from "@/data/site-config";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { homeHero, stats } from "@/data/agency";
+import { LogoMark } from "@/components/brand/logo";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 22 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, delay: 0.08 + i * 0.08 },
+  }),
+};
+
+const POSTS = 16;
+
+const steps = [
+  { label: "Strategy & calendar", color: "#F5B731" },
+  { label: "Hooks & scripts", color: "#F5B731" },
+  { label: "2 directed shoots", color: "#3DDC97" },
+  { label: "Edit & approve", color: "#FF4F9A" },
+  { label: "Post & report", color: "#FF5A1F" },
+];
+
+/** The one visual in the hero: the whole monthly system, run for you. */
+function SystemPanel() {
+  return (
+    <motion.div
+      custom={2}
+      variants={fadeUp}
+      initial="hidden"
+      animate="show"
+      className="relative rounded-lg border border-white/10 bg-black text-paper overflow-hidden"
+    >
+      <div className="flex items-center justify-between px-5 py-3 border-b border-white/10 font-mono text-[10px] tracking-[0.2em] text-paper/60">
+        <span>YOUR BRAND · THIS MONTH</span>
+        <span className="flex items-center gap-1.5 text-countdown">
+          <span className="h-1.5 w-1.5 rounded-full bg-countdown signal-dot" />
+          LIVE
+        </span>
+      </div>
+
+      <div className="p-6 md:p-8">
+        <div className="flex items-center gap-5 md:gap-6">
+          <LogoMark className="h-16 w-16 md:h-20 md:w-20 shrink-0 text-paper" cutColor="#000" />
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.2em] text-paper/50">YOUR TIME ON CAMERA</p>
+            <p className="mt-1 font-mono font-bold text-countdown text-4xl sm:text-5xl tabular leading-none">
+              02:00:00
+            </p>
+            <p className="mt-1.5 font-mono text-[10px] tracking-[0.2em] text-paper/50">EVERYTHING ELSE: ON US</p>
+          </div>
+        </div>
+
+        <ul className="mt-7 space-y-2.5">
+          {steps.map((step, i) => (
+            <motion.li
+              key={step.label}
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: 0.6 + i * 0.15 }}
+              className="flex items-center gap-3 font-mono text-[12px] tracking-[0.08em]"
+            >
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: step.color }} />
+              <span className="text-paper/85">{step.label}</span>
+              <span className="ml-auto text-build">✓</span>
+            </motion.li>
+          ))}
+        </ul>
+
+        <div className="mt-7 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-paper/50">
+          <span>POSTS SCHEDULED</span>
+          <span className="text-paper">12–16 / MONTH</span>
+        </div>
+        <div className="mt-2.5 flex h-6 gap-1" aria-hidden="true">
+          {Array.from({ length: POSTS }).map((_, i) => (
+            <motion.span
+              key={i}
+              className="flex-1 rounded-[2px]"
+              initial={{ backgroundColor: "rgba(255,255,255,0.08)" }}
+              animate={{ backgroundColor: "#FF5A1F" }}
+              transition={{ duration: 0.3, delay: 1.4 + i * 0.08 }}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="h-1.5 bg-dhaka" />
+    </motion.div>
+  );
+}
 
 export function Hero() {
-  const { scrollY } = useScroll();
-  const opacity = useTransform(scrollY, [0, 400], [1, 0]);
-  const translateY = useTransform(scrollY, [0, 400], [0, 100]);
-
   return (
-    <section
-      id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden grain"
-    >
-      {/* Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-accent/5 via-transparent to-transparent" />
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-pulse-glow" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-accent/5 rounded-full blur-3xl animate-pulse-glow delay-1000" />
+    <section className="relative pt-28 md:pt-36 pb-14 md:pb-16 bg-control-grid overflow-hidden">
+      <div className="container-custom relative">
+        <div className="grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center">
+          <div>
+            <motion.p
+              custom={0}
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              className="label-mono inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-accent signal-dot" />
+              {homeHero.eyebrow}
+            </motion.p>
 
-      {/* Floating Elements */}
-      <motion.div
-        className="absolute top-20 right-20 text-accent/20"
-        animate={{ y: [0, -20, 0], rotate: [0, 10, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <Sparkles className="w-12 h-12" />
-      </motion.div>
-      <motion.div
-        className="absolute bottom-40 left-20 text-accent/20"
-        animate={{ y: [0, 20, 0], rotate: [0, -10, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <Play className="w-16 h-16" />
-      </motion.div>
+            <motion.h1
+              custom={1}
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              className="mt-6 font-display font-bold tracking-tight text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-[4.1rem] text-balance"
+            >
+              {homeHero.headlineStart}{" "}
+              <span className="text-accent sm:block">{homeHero.headlineAccent}</span>
+            </motion.h1>
 
-      {/* Content */}
-      <motion.div
-        style={{ opacity, y: translateY }}
-        className="container-custom relative z-10 text-center"
-      >
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent text-sm font-medium mb-8"
+            <motion.p
+              custom={2}
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              className="mt-6 text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl"
+            >
+              {homeHero.description}
+            </motion.p>
+
+            <motion.div
+              custom={3}
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              className="mt-8 flex flex-col sm:flex-row gap-3"
+            >
+              <Link href="/contact" className="btn-accent px-6 py-4">
+                Book a call
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/contact?type=audit" className="btn-outline px-6 py-4">
+                Get a free brand audit
+              </Link>
+            </motion.div>
+
+            <motion.p
+              custom={4}
+              variants={fadeUp}
+              initial="hidden"
+              animate="show"
+              className="mt-4 text-sm text-muted-foreground"
+            >
+              No contract to start. You own everything we make.
+            </motion.p>
+          </div>
+
+          <SystemPanel />
+        </div>
+
+        <motion.dl
+          custom={5}
+          variants={fadeUp}
+          initial="hidden"
+          animate="show"
+          className="mt-16 md:mt-20 grid grid-cols-2 lg:grid-cols-4 border-y border-border"
         >
-          <Sparkles className="w-4 h-4" />
-          <span>Brand Content Strategist & Video Editor</span>
-        </motion.div>
-
-        {/* Name */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-6"
-        >
-          <span className="text-accent">E</span>RSON
-        </motion.h1>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-lg sm:text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto mb-4 text-balance"
-        >
-          {siteConfig.description}
-        </motion.p>
-
-        {/* Poetic Line */}
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="text-sm md:text-base text-muted-foreground/70 italic max-w-xl mx-auto mb-10"
-        >
-          &ldquo;Specializing in founder & podcast content • Trusted by 50+ clients worldwide • Mainstream media background • Available for retainer partnerships&rdquo;
-        </motion.p>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4"
-        >
-          <motion.a
-            href="#work"
-            className="btn-accent group"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Play className="w-4 h-4 transition-transform group-hover:scale-110" />
-            View My Work
-          </motion.a>
-          <motion.a
-            href="https://calendly.com/erson/consultation-meeting"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-outline"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            Book a Call
-          </motion.a>
-        </motion.div>
-
-        {/* Stats Preview */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="flex flex-wrap items-center justify-center gap-8 mt-16"
-        >
-          {[
-            { value: "3+", label: "Years" },
-            { value: "100+", label: "Projects" },
-            { value: "50+", label: "Clients" },
-          ].map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="text-2xl md:text-3xl font-bold font-display text-accent">
-                {stat.value}
-              </div>
-              <div className="text-sm text-muted-foreground">{stat.label}</div>
+          {stats.map((stat, i) => (
+            <div
+              key={stat.label}
+              className={
+                "py-6 px-4 md:px-6 " +
+                (i % 2 === 1 ? "border-l border-border " : "") +
+                (i === 2 ? "lg:border-l border-t lg:border-t-0 border-border " : "") +
+                (i === 3 ? "border-t lg:border-t-0 " : "")
+              }
+            >
+              <dt className="label-mono">{stat.label}</dt>
+              <dd className="mt-2 font-display text-3xl md:text-4xl font-bold tabular">{stat.value}</dd>
+              <dd className="mt-1 text-sm text-muted-foreground">{stat.note}</dd>
             </div>
           ))}
-        </motion.div>
-      </motion.div>
-
-      {/* Scroll Indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
-      >
-        <motion.a
-          href="#services"
-          className="flex flex-col items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <span className="text-xs uppercase tracking-widest">Scroll</span>
-          <ArrowDown className="w-4 h-4" />
-        </motion.a>
-      </motion.div>
+        </motion.dl>
+      </div>
     </section>
   );
 }

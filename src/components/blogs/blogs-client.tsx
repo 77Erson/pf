@@ -81,13 +81,13 @@ export function BlogsClient({ initialBlogs = [] }: BlogsClientProps) {
       >
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent text-xs font-semibold mb-6">
           <Sparkles className="w-4 h-4" />
-          <span>Post-Production Playbooks & Insights</span>
+          <span>Case studies & playbooks</span>
         </div>
         <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
-          Insights & <span className="text-accent">Strategy</span>
+          Receipts, <span className="text-accent">not promises.</span>
         </h1>
         <p className="text-muted-foreground text-base sm:text-lg text-balance">
-          Actionable articles on video retention, post-production workflows, and building a high-ticket brand visual identity.
+          Breakdowns of real projects and the playbooks behind them: what we changed, why, and what happened to the numbers.
         </p>
       </motion.div>
 
@@ -130,7 +130,7 @@ export function BlogsClient({ initialBlogs = [] }: BlogsClientProps) {
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 bg-card rounded-3xl border border-border">
+        <div className="text-center py-16 bg-card rounded-lg border border-border">
           <BookOpen className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
           <h3 className="font-display text-xl font-bold mb-2">No articles found</h3>
           <p className="text-sm text-muted-foreground mb-6">

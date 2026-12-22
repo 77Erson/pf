@@ -33,14 +33,21 @@ DROP POLICY IF EXISTS "Allow public read access" ON public.blogs;
 CREATE POLICY "Allow public read access" ON public.blogs
   FOR SELECT USING (true);
 
+-- Writes are admin-only. Replace YOUR_ADMIN_EMAIL with your login email,
+-- and turn off public sign-ups in Supabase Auth. See migrations/003.
 DROP POLICY IF EXISTS "Allow public insert" ON public.blogs;
-CREATE POLICY "Allow public insert" ON public.blogs
-  FOR INSERT WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Allow public update" ON public.blogs;
-CREATE POLICY "Allow public update" ON public.blogs
-  FOR UPDATE USING (true);
-
 DROP POLICY IF EXISTS "Allow public delete" ON public.blogs;
-CREATE POLICY "Allow public delete" ON public.blogs
-  FOR DELETE USING (true);
+
+CREATE POLICY "Admin can insert" ON public.blogs
+  FOR INSERT TO authenticated
+  WITH CHECK ((auth.jwt() ->> 'email') = 'YOUR_ADMIN_EMAIL');
+
+CREATE POLICY "Admin can update" ON public.blogs
+  FOR UPDATE TO authenticated
+  USING ((auth.jwt() ->> 'email') = 'YOUR_ADMIN_EMAIL')
+  WITH CHECK ((auth.jwt() ->> 'email') = 'YOUR_ADMIN_EMAIL');
+
+CREATE POLICY "Admin can delete" ON public.blogs
+  FOR DELETE TO authenticated
+  USING ((auth.jwt() ->> 'email') = 'YOUR_ADMIN_EMAIL');

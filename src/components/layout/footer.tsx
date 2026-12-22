@@ -1,114 +1,107 @@
-"use client";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { siteConfig, FiverrIcon } from "@/data/site-config";
+import { Logo } from "@/components/brand/logo";
+import { StudioClock } from "@/components/ui/studio-clock";
 
-import { motion } from "framer-motion";
-import { Heart } from "lucide-react";
-import Image from "next/image";
-import { siteConfig } from "@/data/site-config";
-
-interface SocialLink {
-  name: string;
-  url: string;
-  icon: string;
-}
-
-const socialLinks: SocialLink[] = [
+const columns = [
   {
-    name: "Instagram",
-    url: "https://www.instagram.com/erson.editz/",
-    icon: "/icons/instagram.svg",
+    title: "Who it's for",
+    links: [
+      { name: "Coaches & experts", href: "/coaches" },
+    ],
   },
   {
-    name: "YouTube",
-    url: "https://www.youtube.com/@ersoneditz",
-    icon: "/icons/youtube.svg",
-  },
-  {
-    name: "LinkedIn",
-    url: "https://www.linkedin.com/in/ersoneditz/",
-    icon: "/icons/linkedin.svg",
-  },
-  {
-    name: "Fiverr",
-    url: "https://www.fiverr.com/erson77",
-    icon: "/icons/fiverr.svg",
+    title: "Studio",
+    links: [
+      { name: "Work", href: "/work" },
+      { name: "Services", href: "/services" },
+      { name: "Case studies", href: "/blogs" },
+      { name: "About", href: "/about" },
+      { name: "Contact", href: "/contact" },
+      { name: "Free hook guide", href: "/free-hooks" },
+    ],
   },
 ];
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-card/50">
-      <div className="container-custom py-12">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Logo & Copyright */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col items-center md:items-start gap-2"
-          >
-            <a
-              href="#home"
-              className="font-display text-xl font-bold tracking-tight"
-            >
-              <span className="text-accent">E</span>RSON
-            </a>
-            <p className="text-sm text-muted-foreground flex items-center gap-1">
-              © {currentYear} {siteConfig.alias}. All rights
-              reserved.
-            </p>
-          </motion.div>
+    <footer className="bg-ink text-paper">
+      <div className="h-2 bg-dhaka" />
 
-          {/* Social Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="flex items-center gap-4"
-          >
-            {socialLinks.map((social) => (
-              <motion.a
+      <div className="container-custom py-14 grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+        <div>
+          <Link href="/" aria-label="erson.studio home">
+            <Logo />
+          </Link>
+          <p className="mt-4 text-sm text-paper/60 leading-relaxed max-w-xs">
+            Personal-brand partner for coaches, consultants and experts. Run from Kathmandu.
+          </p>
+          <p className="mt-2 text-sm text-paper/40" lang="ne">काठमाडौंमा बनेको</p>
+          <div className="mt-6 flex gap-2">
+            {siteConfig.social.map((social) => (
+              <a
                 key={social.name}
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-xl bg-secondary hover:bg-accent hover:text-accent-foreground transition-all duration-300"
-                whileHover={{ scale: 1.1, y: -2 }}
-                whileTap={{ scale: 0.95 }}
                 aria-label={social.name}
+                className="h-9 w-9 inline-flex items-center justify-center rounded-md border border-white/15 text-paper/75 hover:border-countdown hover:text-countdown transition-colors"
               >
-                <Image
-                  src={social.icon}
-                  alt={social.name}
-                  width={20}
-                  height={20}
-                  className="w-5 h-5 dark:invert"
-                />
-              </motion.a>
+                <social.icon className="h-4 w-4" />
+              </a>
             ))}
-          </motion.div>
+            <a
+              href={siteConfig.fiverrUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Fiverr"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-md border border-white/15 text-paper/75 hover:border-countdown hover:text-countdown transition-colors"
+            >
+              <FiverrIcon />
+            </a>
+          </div>
         </div>
 
-        {/* Bottom Links */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="mt-8 pt-6 border-t border-border/50 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground"
-        >
-          {siteConfig.navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              className="hover:text-foreground transition-colors"
-            >
-              {link.name}
-            </a>
-          ))}
-        </motion.div>
+        {columns.map((col) => (
+          <nav key={col.title} aria-label={col.title}>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-paper/50 mb-4">{col.title}</p>
+            <ul className="space-y-2.5">
+              {col.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-sm text-paper/75 hover:text-countdown transition-colors">
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-paper/50 mb-4">Talk to me</p>
+          <a href={`mailto:${siteConfig.email}`} className="text-sm text-paper/75 hover:text-countdown transition-colors">
+            {siteConfig.email}
+          </a>
+          <Link
+            href="/contact"
+            className="mt-4 flex w-full items-center justify-between rounded-md bg-countdown px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink hover:brightness-110 transition"
+          >
+            Book a call
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <StudioClock className="mt-6 text-paper" />
+        </div>
+      </div>
+
+      <div className="container-custom py-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 font-mono text-[11px] tracking-[0.12em] text-paper/40">
+        <p>
+          © {year} ERSON.STUDIO · KATHMANDU ·{" "}
+          <Link href="/privacy" className="hover:text-countdown">PRIVACY</Link>
+        </p>
+        <p>WE EDIT WHAT YOU SAY. WE DON&rsquo;T GIVE FINANCIAL ADVICE.</p>
       </div>
     </footer>
   );

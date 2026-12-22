@@ -21,6 +21,14 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          var declined = false;
+          try { declined = localStorage.getItem('cookie-consent') === 'declined'; } catch (e) {}
+          gtag('consent', 'default', {
+            analytics_storage: declined ? 'denied' : 'granted',
+            ad_storage: declined ? 'denied' : 'granted',
+            ad_user_data: declined ? 'denied' : 'granted',
+            ad_personalization: declined ? 'denied' : 'granted'
+          });
           gtag('js', new Date());
           gtag('config', '${measurementId}', {
             page_title: document.title,

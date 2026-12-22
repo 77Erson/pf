@@ -1,655 +1,451 @@
 "use client";
 
-import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState } from "react";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Send,
-  CheckCircle,
-  Loader2,
-  AlertCircle,
-  ArrowRight,
-  ArrowLeft,
-  ChevronDown,
-} from "lucide-react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useTheme } from "next-themes";
+import { ArrowLeft, ArrowRight, Calendar, Check, Copy, Film, Loader2, Mail, MessageCircle } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
 import { cn } from "@/lib/utils";
 
-interface SocialLink {
-  name: string;
-  url: string;
-  icon: string;
+const FORM_ENDPOINT = "https://formspree.io/f/mldrkylo";
+
+const roles = ["Coach", "Consultant", "Expert / creator", "Founder", "Other"];
+const goals = ["More inbound DMs", "More booked calls", "Grow my audience", "A program launch", "Authority in my niche"];
+const platforms = ["Instagram", "LinkedIn", "TikTok", "YouTube", "Not sure yet"];
+const timelines = ["As soon as possible", "In the next 1–3 months", "Just exploring"];
+
+type FormState = "idle" | "loading" | "success" | "error";
+
+const emptyForm = {
+  name: "",
+  email: "",
+  company: "",
+  link: "",
+  role: "",
+  goals: [] as string[],
+  platforms: [] as string[],
+  timeline: "",
+  notes: "",
+  _gotcha: "",
+};
+
+function ChoiceGroup({
+  label,
+  options,
+  value,
+  onChange,
+  multi = false,
+}: {
+  label: string;
+  options: string[];
+  value: string | string[];
+  onChange: (v: string) => void;
+  multi?: boolean;
+}) {
+  return (
+    <fieldset>
+      <legend className="label-mono mb-2.5">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const active = multi ? (value as string[]).includes(option) : value === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              onClick={() => onChange(option)}
+              aria-pressed={active}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+                active ? "border-accent bg-accent text-accent-foreground" : "border-border hover:border-foreground/40"
+              )}
+            >
+              {option}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
 }
 
-const socialLinks: SocialLink[] = [
-  {
-    name: "Instagram",
-    url: "https://www.instagram.com/erson.editz/",
-    icon: "/icons/instagram.svg",
-  },
-  {
-    name: "YouTube",
-    url: "https://www.youtube.com/@ersoneditz",
-    icon: "/icons/youtube.svg",
-  },
-  {
-    name: "LinkedIn",
-    url: "https://www.linkedin.com/in/ersoneditz/",
-    icon: "/icons/linkedin.svg",
-  },
-  {
-    name: "Fiverr",
-    url: "https://www.fiverr.com/erson77",
-    icon: "/icons/fiverr.svg",
-  },
-];
+const inputClass =
+  "w-full rounded-md border border-border bg-background px-4 py-3 text-[15px] placeholder:text-muted-foreground/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors";
 
-const contactInfo = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: siteConfig.email,
-    href: `mailto:${siteConfig.email}`,
-  },
-  {
-    icon: Phone,
-    label: "Phone",
-    value: siteConfig.phone,
-    href: `tel:${siteConfig.phone.replace(/\s/g, "")}`,
-  },
-  {
-    icon: MapPin,
-    label: "Location",
-    value: siteConfig.location,
-    href: null,
-  },
-];
-
-const helpOptions = [
-  "Ongoing content editing (retainer)",
-  "One-time project",
-  "Brand strategy / content system",
-  "Not sure yet, want to discuss",
-];
-
-const volumeOptions = [
-  "1-2 videos/month",
-  "3-8 videos/month",
-  "9+ videos/month",
-  "Not sure yet",
-];
-
-const budgetOptions = [
-  "$500-1,500/mo",
-  "$1,500-3,000/mo",
-  "$3,000+/mo",
-  "Let's discuss",
-];
-
-export function Contact() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
+export function BrandAuditForm() {
   const [step, setStep] = useState<1 | 2>(1);
-  const [formState, setFormState] = useState<"idle" | "loading" | "success" | "error">(
-    "idle"
-  );
-  const [errorMessage, setErrorMessage] = useState("");
+  const [state, setState] = useState<FormState>("idle");
+  const [error, setError] = useState("");
+  const [form, setForm] = useState(emptyForm);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    helpNeeded: "",
-    company: "",
-    website: "",
-    monthlyVolume: "",
-    budgetRange: "",
-  });
+  const set = <K extends keyof typeof emptyForm>(key: K, value: (typeof emptyForm)[K]) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+  const toggle = (key: "goals" | "platforms", v: string) =>
+    set(key, form[key].includes(v) ? form[key].filter((x) => x !== v) : [...form[key], v]);
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
-
-  const handleNextStep = (e: React.FormEvent) => {
+  const goNext = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.helpNeeded) {
-      setFormState("error");
-      setErrorMessage("Please complete all fields in Step 1 to continue.");
-      setTimeout(() => setFormState("idle"), 4000);
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+    if (!form.name.trim() || !emailOk || !form.company.trim() || !form.link.trim()) {
+      setError("Please add your name, a valid email, your business name and a profile link.");
       return;
     }
-    setFormState("idle");
-    setErrorMessage("");
+    setError("");
     setStep(2);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (
-      !formData.company.trim() ||
-      !formData.website.trim() ||
-      !formData.monthlyVolume ||
-      !formData.budgetRange
-    ) {
-      setFormState("error");
-      setErrorMessage("Please complete all fields in Step 2.");
-      setTimeout(() => setFormState("idle"), 4000);
+    if (!form.role || !form.timeline) {
+      setError("Please pick what describes you and when you'd like to start.");
       return;
     }
-
-    setFormState("loading");
+    setError("");
+    setState("loading");
 
     try {
-      const response = await fetch("https://formspree.io/f/mldrkylo", {
+      const res = await fetch(FORM_ENDPOINT, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          "Name": formData.name,
-          "Email": formData.email,
-          "What do you need help with?": formData.helpNeeded,
-          "Company / Brand Name": formData.company,
-          "Website / Social Link": formData.website,
-          "Monthly Content Volume": formData.monthlyVolume,
-          "Budget Range": formData.budgetRange,
+          _subject: `Free brand audit: ${form.name} (${form.company})`,
+          _replyto: form.email,
+          _gotcha: form._gotcha,
+          Name: form.name,
+          Email: form.email,
+          "Business / brand": form.company,
+          "Profile link": form.link,
+          Role: form.role,
+          Goals: form.goals.join(", ") || "-",
+          Platforms: form.platforms.join(", ") || "-",
+          Timeline: form.timeline,
+          Notes: form.notes || "-",
         }),
       });
+      if (!res.ok) throw new Error(`Form returned ${res.status}`);
 
-      if (response.ok) {
-        setFormState("success");
-        setFormData({
-          name: "",
-          email: "",
-          helpNeeded: "",
-          company: "",
-          website: "",
-          monthlyVolume: "",
-          budgetRange: "",
-        });
-        setStep(1);
-        setTimeout(() => setFormState("idle"), 6000);
-      } else {
-        throw new Error("Network response was not ok");
-      }
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      setFormState("error");
-      setErrorMessage(
-        "Sorry, there was a problem sending your details. Please try again later."
-      );
-      setTimeout(() => setFormState("idle"), 5000);
+      const w = window as unknown as {
+        gtag?: (...args: unknown[]) => void;
+        fbq?: (...args: unknown[]) => void;
+      };
+      w.gtag?.("event", "generate_lead", { form: "free_audit" });
+      w.fbq?.("track", "Lead");
+
+      setState("success");
+      setForm(emptyForm);
+      setStep(1);
+    } catch (err) {
+      console.error("Form submit failed", err);
+      setState("error");
+      setError(`Something went wrong. Please email ${siteConfig.email} instead.`);
     }
   };
 
   return (
-    <section id="contact" className="section bg-background relative overflow-hidden" ref={ref}>
-      <div className="container-custom relative z-10">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16 max-w-3xl mx-auto"
-        >
-          <span className="text-accent text-sm font-medium uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/20">
-            Contact
-          </span>
-          <h2 className="section-heading mt-4">
-            Get In <span className="text-accent">Touch</span>
-          </h2>
-          <p className="section-subheading mx-auto mt-4">
-            Ready to build a repeatable content engine for your brand? Let&apos;s map out your vision together.
+    <div className="rounded-lg border border-border bg-card overflow-hidden">
+      <div className="flex items-center justify-between px-5 md:px-7 py-3 border-b border-border bg-secondary/60 font-mono text-[11px] tracking-[0.15em]">
+        <p>
+          <span className="text-accent">●</span> FREE BRAND AUDIT
+        </p>
+        {state !== "success" && (
+          <p className="text-muted-foreground tabular">
+            <span className={step === 1 ? "text-accent font-bold" : "text-build"}>01{step === 2 && " ✓"}</span>
+            {" / "}
+            <span className={step === 2 ? "text-accent font-bold" : ""}>02</span>
           </p>
-        </motion.div>
-
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-          {/* Contact Info (Left Side) */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="space-y-8"
-          >
-            {/* Info Cards */}
-            <div className="space-y-4">
-              {contactInfo.map((info, index) => (
-                <motion.div
-                  key={info.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.3 + index * 0.1 }}
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-border card-hover"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
-                    <info.icon className="w-5 h-5 text-accent" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">{info.label}</p>
-                    {info.href ? (
-                      <a
-                        href={info.href}
-                        className="font-medium hover:text-accent transition-colors"
-                      >
-                        {info.value}
-                      </a>
-                    ) : (
-                      <p className="font-medium">{info.value}</p>
-                    )}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Social Links */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.4, delay: 0.6 }}
-            >
-              <p className="text-sm text-muted-foreground mb-4 font-medium">
-                Connect with me
-              </p>
-              <div className="flex items-center gap-3">
-                {socialLinks.map((social) => (
-                  <motion.a
-                    key={social.name}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 rounded-xl bg-card border border-border hover:border-accent/50 hover:bg-accent/10 transition-all duration-300"
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
-                    aria-label={social.name}
-                  >
-                    <Image
-                      src={social.icon}
-                      alt={social.name}
-                      width={20}
-                      height={20}
-                      className="w-5 h-5 dark:invert"
-                    />
-                  </motion.a>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Quick Hiring WhatsApp CTA Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.4, delay: 0.7 }}
-              className="p-6 rounded-2xl bg-gradient-to-br from-accent/10 via-accent/5 to-transparent border border-accent/20"
-            >
-              <h3 className="font-display font-semibold text-lg mb-2">
-                Prefer Quick Hiring?
-              </h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Contact me directly on WhatsApp for instant project inquiries and quick quotes.
-              </p>
-              <motion.a
-                href="https://wa.me/9779825968458?text=Hi%20Erson,%20I'd%20like%20to%20discuss%20a%20project."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-accent text-sm inline-flex items-center gap-2"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                WhatsApp Direct Contact
-              </motion.a>
-            </motion.div>
-          </motion.div>
-
-          {/* Form Container (Right Side - Reframed 2-Step Form) */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="p-8 rounded-3xl bg-card border border-border shadow-soft-lg"
-          >
-            {/* Header & Subtitle */}
-            <div className="mb-6">
-              <h3 className="font-display font-semibold text-2xl mb-1.5 text-foreground">
-                Tell me about your project
-              </h3>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                Takes about a minute, I&apos;ll get back to you within 24 hours.
-              </p>
-            </div>
-
-            {/* Visual Step Progress Indicator */}
-            <div className="mb-8">
-              <div className="flex items-center justify-between text-xs font-semibold mb-2">
-                <span className={cn(step >= 1 ? "text-accent" : "text-muted-foreground")}>
-                  Step 1: Project Need
-                </span>
-                <span className={cn(step === 2 ? "text-accent" : "text-muted-foreground")}>
-                  Step 2: Brand & Budget
-                </span>
-              </div>
-              <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full bg-accent rounded-full"
-                  initial={{ width: "50%" }}
-                  animate={{ width: step === 1 ? "50%" : "100%" }}
-                  transition={{ duration: 0.4 }}
-                />
-              </div>
-            </div>
-
-            <AnimatePresence mode="wait">
-              {step === 1 ? (
-                /* STEP 1 FORM */
-                <motion.form
-                  key="step-1"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.3 }}
-                  onSubmit={handleNextStep}
-                  className="space-y-5"
-                >
-                  {/* Name */}
-                  <div className="space-y-2">
-                    <label htmlFor="name" className="text-sm font-medium text-foreground flex items-center gap-1">
-                      Name <span className="text-accent">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      required
-                      className={cn(
-                        "w-full px-4 py-3 rounded-xl bg-secondary border border-border",
-                        "focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-sm",
-                        "transition-all duration-300 placeholder:text-muted-foreground/50"
-                      )}
-                      placeholder="Your name"
-                    />
-                  </div>
-
-                  {/* Email */}
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="text-sm font-medium text-foreground flex items-center gap-1">
-                      Email <span className="text-accent">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      required
-                      className={cn(
-                        "w-full px-4 py-3 rounded-xl bg-secondary border border-border",
-                        "focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-sm",
-                        "transition-all duration-300 placeholder:text-muted-foreground/50"
-                      )}
-                      placeholder="your@email.com"
-                    />
-                  </div>
-
-                  {/* What do you need help with? */}
-                  <div className="space-y-2">
-                    <label htmlFor="helpNeeded" className="text-sm font-medium text-foreground flex items-center gap-1">
-                      What do you need help with? <span className="text-accent">*</span>
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="helpNeeded"
-                        name="helpNeeded"
-                        value={formData.helpNeeded}
-                        onChange={handleInputChange}
-                        required
-                        className={cn(
-                          "w-full px-4 py-3 rounded-xl bg-secondary border border-border appearance-none text-sm",
-                          "focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent cursor-pointer",
-                          "transition-all duration-300",
-                          !formData.helpNeeded && "text-muted-foreground/60"
-                        )}
-                      >
-                        <option value="" disabled>
-                          Select an option...
-                        </option>
-                        {helpOptions.map((opt) => (
-                          <option key={opt} value={opt} className="text-foreground bg-card">
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  {/* Step 1 Error Message */}
-                  {formState === "error" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs text-center flex items-center justify-center gap-2"
-                    >
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>{errorMessage}</span>
-                    </motion.div>
-                  )}
-
-                  {/* Next Button */}
-                  <motion.button
-                    type="submit"
-                    className="w-full btn-accent justify-center mt-4"
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.99 }}
-                  >
-                    <span>Continue to Step 2</span>
-                    <ArrowRight className="w-4 h-4 ml-1" />
-                  </motion.button>
-                </motion.form>
-              ) : (
-                /* STEP 2 FORM */
-                <motion.form
-                  key="step-2"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
-                  onSubmit={handleSubmit}
-                  className="space-y-5"
-                >
-                  {/* Company / Brand Name */}
-                  <div className="space-y-2">
-                    <label htmlFor="company" className="text-sm font-medium text-foreground flex items-center gap-1">
-                      Company / Brand Name <span className="text-accent">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="company"
-                      name="company"
-                      value={formData.company}
-                      onChange={handleInputChange}
-                      required
-                      className={cn(
-                        "w-full px-4 py-3 rounded-xl bg-secondary border border-border",
-                        "focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-sm",
-                        "transition-all duration-300 placeholder:text-muted-foreground/50"
-                      )}
-                      placeholder="e.g. Acme Studio or your brand name"
-                    />
-                  </div>
-
-                  {/* Website / Social Link */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label htmlFor="website" className="text-sm font-medium text-foreground flex items-center gap-1">
-                        Website / Social Link <span className="text-accent">*</span>
-                      </label>
-                    </div>
-                    <p className="text-xs text-accent font-medium">
-                      So I can take a quick look before we talk
-                    </p>
-                    <input
-                      type="text"
-                      id="website"
-                      name="website"
-                      value={formData.website}
-                      onChange={handleInputChange}
-                      required
-                      className={cn(
-                        "w-full px-4 py-3 rounded-xl bg-secondary border border-border mt-1",
-                        "focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent text-sm",
-                        "transition-all duration-300 placeholder:text-muted-foreground/50"
-                      )}
-                      placeholder="https://... or @username"
-                    />
-                  </div>
-
-                  {/* Monthly content volume */}
-                  <div className="space-y-2">
-                    <label htmlFor="monthlyVolume" className="text-sm font-medium text-foreground flex items-center gap-1">
-                      Monthly content volume <span className="text-accent">*</span>
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="monthlyVolume"
-                        name="monthlyVolume"
-                        value={formData.monthlyVolume}
-                        onChange={handleInputChange}
-                        required
-                        className={cn(
-                          "w-full px-4 py-3 rounded-xl bg-secondary border border-border appearance-none text-sm",
-                          "focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent cursor-pointer",
-                          "transition-all duration-300",
-                          !formData.monthlyVolume && "text-muted-foreground/60"
-                        )}
-                      >
-                        <option value="" disabled>
-                          Select estimated volume...
-                        </option>
-                        {volumeOptions.map((opt) => (
-                          <option key={opt} value={opt} className="text-foreground bg-card">
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  {/* Budget range */}
-                  <div className="space-y-2">
-                    <label htmlFor="budgetRange" className="text-sm font-medium text-foreground flex items-center gap-1">
-                      Budget range <span className="text-accent">*</span>
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="budgetRange"
-                        name="budgetRange"
-                        value={formData.budgetRange}
-                        onChange={handleInputChange}
-                        required
-                        className={cn(
-                          "w-full px-4 py-3 rounded-xl bg-secondary border border-border appearance-none text-sm",
-                          "focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent cursor-pointer",
-                          "transition-all duration-300",
-                          !formData.budgetRange && "text-muted-foreground/60"
-                        )}
-                      >
-                        <option value="" disabled>
-                          Select budget range...
-                        </option>
-                        {budgetOptions.map((opt) => (
-                          <option key={opt} value={opt} className="text-foreground bg-card">
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  {/* Buttons: Back & Submit */}
-                  <div className="flex items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setStep(1)}
-                      className="px-4 py-3 rounded-xl bg-secondary hover:bg-secondary/80 border border-border text-foreground text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      Back
-                    </button>
-                    <motion.button
-                      type="submit"
-                      disabled={formState === "loading"}
-                      className={cn(
-                        "flex-1 btn-accent justify-center text-sm py-3",
-                        formState === "success" && "bg-green-500 hover:bg-green-500",
-                        formState === "error" && "bg-red-500 hover:bg-red-500"
-                      )}
-                      whileHover={formState === "idle" ? { scale: 1.01 } : {}}
-                      whileTap={formState === "idle" ? { scale: 0.99 } : {}}
-                    >
-                      {formState === "idle" && (
-                        <>
-                          <Send className="w-4 h-4" />
-                          Send Message
-                        </>
-                      )}
-                      {formState === "loading" && (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          Sending...
-                        </>
-                      )}
-                      {formState === "success" && (
-                        <>
-                          <CheckCircle className="w-4 h-4" />
-                          Message Sent!
-                        </>
-                      )}
-                      {formState === "error" && (
-                        <>
-                          <AlertCircle className="w-4 h-4" />
-                          Try Again
-                        </>
-                      )}
-                    </motion.button>
-                  </div>
-
-                  {/* Feedback Messages */}
-                  {formState === "success" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="p-4 rounded-xl bg-green-500/10 border border-green-500/30 text-green-500 text-sm text-center font-medium"
-                    >
-                      Thank you! Your project details have been sent successfully. I will get back to you within 24 hours.
-                    </motion.div>
-                  )}
-                  {formState === "error" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm text-center flex items-center justify-center gap-2"
-                    >
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>{errorMessage}</span>
-                    </motion.div>
-                  )}
-                </motion.form>
-              )}
-            </AnimatePresence>
-          </motion.div>
+        )}
+      </div>
+      {state !== "success" && (
+        <div className="h-1 bg-secondary">
+          <div className="h-full bg-accent transition-all duration-500" style={{ width: step === 1 ? "50%" : "100%" }} />
         </div>
+      )}
+
+      <div className="p-5 md:p-7">
+        <AnimatePresence mode="wait">
+          {state === "success" ? (
+            <motion.div key="success" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="py-8 text-center">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-build text-ink">
+                <Check className="h-7 w-7" />
+              </span>
+              <p className="mt-6 font-mono text-[11px] tracking-[0.2em] text-build">AUDIT REQUEST LOGGED ✓</p>
+              <h3 className="mt-2 font-display text-2xl font-bold">Your audit is in the queue.</h3>
+              <p className="mt-3 text-muted-foreground max-w-sm mx-auto">
+                You&rsquo;ll get your video walkthrough within 3 business days from {siteConfig.email}. Want to talk sooner?
+              </p>
+              <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+                <a href={siteConfig.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn-accent">
+                  <Calendar className="h-3.5 w-3.5" />
+                  Book a call now
+                </a>
+                <button type="button" onClick={() => setState("idle")} className="btn-outline">
+                  Send another
+                </button>
+              </div>
+            </motion.div>
+          ) : step === 1 ? (
+            <motion.form
+              key="step1"
+              onSubmit={goNext}
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              className="space-y-4"
+              noValidate
+            >
+              <div className="grid sm:grid-cols-2 gap-4">
+                <label className="block">
+                  <span className="label-mono mb-2 block">Your name</span>
+                  <input className={inputClass} value={form.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" placeholder="Jane Smith" />
+                </label>
+                <label className="block">
+                  <span className="label-mono mb-2 block">Work email</span>
+                  <input type="email" className={inputClass} value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" placeholder="jane@company.com" />
+                </label>
+              </div>
+              <label className="block">
+                <span className="label-mono mb-2 block">Business or brand name</span>
+                <input className={inputClass} value={form.company} onChange={(e) => set("company", e.target.value)} autoComplete="organization" placeholder="Smith Coaching" />
+              </label>
+              <label className="block">
+                <span className="label-mono mb-2 block">Profile to audit</span>
+                <input type="url" className={inputClass} value={form.link} onChange={(e) => set("link", e.target.value)} placeholder="instagram.com/… · linkedin.com/in/… · youtube.com/@…" />
+                <span className="mt-1.5 block text-xs text-muted-foreground">
+                  The account where you most want to grow. Just starting out? Share it anyway.
+                </span>
+              </label>
+
+              {/* Honeypot: hidden from people, catches bots */}
+              <input
+                type="text"
+                name="_gotcha"
+                tabIndex={-1}
+                autoComplete="off"
+                value={form._gotcha}
+                onChange={(e) => set("_gotcha", e.target.value)}
+                className="hidden"
+                aria-hidden="true"
+              />
+
+              {error && <p className="text-sm text-accent" role="alert">{error}</p>}
+
+              <button type="submit" className="btn-accent w-full py-4">
+                Continue
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <p className="text-xs text-muted-foreground text-center">About 60 seconds. No spam, no automated sequences.</p>
+            </motion.form>
+          ) : (
+            <motion.form
+              key="step2"
+              onSubmit={submit}
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              className="space-y-6"
+              noValidate
+            >
+              <ChoiceGroup label="Which best describes you?" options={roles} value={form.role} onChange={(v) => set("role", v)} />
+              <ChoiceGroup label="What should content help with? (pick any)" options={goals} value={form.goals} onChange={(v) => toggle("goals", v)} multi />
+              <ChoiceGroup label="Where do you want to show up? (pick any)" options={platforms} value={form.platforms} onChange={(v) => toggle("platforms", v)} multi />
+              <ChoiceGroup label="When would you like to start?" options={timelines} value={form.timeline} onChange={(v) => set("timeline", v)} />
+
+              <label className="block">
+                <span className="label-mono mb-2 block">Anything we should know? (optional)</span>
+                <textarea
+                  rows={3}
+                  className={cn(inputClass, "resize-none")}
+                  value={form.notes}
+                  onChange={(e) => set("notes", e.target.value)}
+                  placeholder="Who you help, what you sell, a launch date, anything you want me to look at…"
+                />
+              </label>
+
+              {error && <p className="text-sm text-accent" role="alert">{error}</p>}
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    setStep(1);
+                  }}
+                  className="btn-outline"
+                  aria-label="Back to step 1"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <button type="submit" disabled={state === "loading"} className="btn-accent flex-1 py-4">
+                  {state === "loading" ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Sending
+                    </>
+                  ) : (
+                    <>
+                      Request my free audit
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+function CalendlyEmbed() {
+  const { resolvedTheme } = useThemeSafe();
+  const dark = resolvedTheme !== "light";
+  const params = new URLSearchParams({
+    hide_gdpr_banner: "1",
+    primary_color: "ff5a1f",
+    background_color: dark ? "1b1d22" : "fbf8f2",
+    text_color: dark ? "f3eee4" : "0e0f12",
+  });
+
+  return (
+    <div className="rounded-lg border border-border bg-card overflow-hidden">
+      <div className="flex items-center justify-between px-5 md:px-7 py-3 border-b border-border bg-secondary/60 font-mono text-[11px] tracking-[0.15em]">
+        <p>
+          <span className="text-accent">●</span> BOOK A CALL
+        </p>
+        <a href={siteConfig.bookingUrl} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-accent">
+          OPEN IN CALENDLY ↗
+        </a>
+      </div>
+      <iframe
+        key={dark ? "dark" : "light"}
+        src={`${siteConfig.bookingUrl}?${params.toString()}`}
+        title="Book a call with Erson on Calendly"
+        className="block w-full h-[700px] md:h-[680px] bg-card"
+        loading="lazy"
+      />
+    </div>
+  );
+}
+
+/* next-themes resolves the theme only on the client; keep a safe default for the first render */
+function useThemeSafe() {
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return { resolvedTheme: mounted ? resolvedTheme : "dark" };
+}
+
+const callAgenda = [
+  { title: "Your goals", body: "Who you want to reach, what you sell, and what a good year of content would mean for your business." },
+  { title: "A content plan sketch", body: "Pillars, platforms and a posting rhythm that fits your week, plus private case studies if you want to see them." },
+  { title: "A clear quote", body: "What the monthly system would cost for you, with no pressure to decide on the call." },
+];
+
+export function ContactSection() {
+  const [tab, setTab] = useState<"call" | "audit">("call");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("type") === "audit" || params.get("type") === "clips") setTab("audit");
+  }, []);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(siteConfig.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${siteConfig.email}`;
+    }
+  };
+
+  const whatsappHref = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(
+    "Hi Erson, I'm a coach and I'd like to know more about your personal-brand service."
+  )}`;
+
+  return (
+    <section className="section">
+      <div className="container-custom grid lg:grid-cols-[1fr_1.45fr] gap-10 lg:gap-14 items-start">
+        {/* Left column */}
+        <div className="lg:sticky lg:top-28">
+          <p className="label-mono">Choose how to start</p>
+          <div className="mt-4 grid gap-3" role="tablist" aria-label="Contact options">
+            {[
+              { id: "call" as const, icon: Calendar, title: "Book a call", body: "A short video call with me. Best if you're ready to plan." },
+              { id: "audit" as const, icon: Film, title: "Get a free brand audit", body: "A video walkthrough of your profile: 3 fixes and 5 hooks. Best if you want to see my thinking first." },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === opt.id}
+                onClick={() => setTab(opt.id)}
+                className={cn(
+                  "flex items-start gap-4 rounded-lg border p-5 text-left transition-colors",
+                  tab === opt.id ? "border-accent bg-accent/10" : "border-border bg-card hover:border-foreground/30"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-md",
+                    tab === opt.id ? "bg-accent text-accent-foreground" : "bg-secondary"
+                  )}
+                >
+                  <opt.icon className="h-4 w-4" />
+                </span>
+                <span>
+                  <span className="block font-display text-lg font-bold">{opt.title}</span>
+                  <span className="block text-sm text-muted-foreground leading-snug">{opt.body}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-8">
+            <p className="label-mono">{tab === "call" ? "On the call we'll cover" : "What happens next"}</p>
+            <ol className="mt-4 space-y-4">
+              {(tab === "call"
+                ? callAgenda
+                : [
+                    { title: "I review your profile", body: "Your bio, recent posts, hooks and what your audience responds to." },
+                    { title: "Video walkthrough in 3 days", body: "3 specific fixes and 5 hooks you can use this week." },
+                    { title: "You decide", body: "Use it yourself, or book a call to have us run it. No follow-up spam." },
+                  ]
+              ).map((s, i) => (
+                <li key={s.title} className="flex gap-4">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card font-mono text-[11px] font-bold text-accent">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="font-display font-bold">{s.title}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{s.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="mt-8 pt-6 border-t border-border">
+            <p className="label-mono mb-3">Or reach me directly</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={copyEmail} className="btn-outline">
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? "Copied" : siteConfig.email}
+              </button>
+              <a href={`mailto:${siteConfig.email}`} className="btn-outline" aria-label="Email">
+                <Mail className="h-3.5 w-3.5" />
+              </a>
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                <MessageCircle className="h-3.5 w-3.5" />
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Right column */}
+        <div>{tab === "call" ? <CalendlyEmbed /> : <BrandAuditForm />}</div>
       </div>
     </section>
   );

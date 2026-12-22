@@ -6,17 +6,17 @@ import { BlogsClient } from "@/components/blogs/blogs-client";
 import { getAllBlogs } from "@/lib/supabase/blogs-service";
 
 export const metadata: Metadata = {
-  title: "Blogs & Content Strategy Playbooks | Erson",
+  title: "Case Studies & Playbooks",
   description:
-    "Explore articles, post-production strategies, and video marketing playbooks by Erson. Learn how to transform raw footage into high-retention content.",
+    "Case studies and playbooks from erson.studio on personal brand strategy, hooks and short-form content for coaches and experts.",
   openGraph: {
-    title: "Blogs & Content Strategy Playbooks | Erson",
+    title: "Case Studies & Playbooks",
     description:
-      "Explore articles, post-production strategies, and video marketing playbooks by Erson.",
-    url: "https://erson.studio/blogs",
+      "Case studies and playbooks from erson.studio.",
+    url: "https://www.erson.studio/blogs",
   },
   alternates: {
-    canonical: "https://erson.studio/blogs",
+    canonical: "https://www.erson.studio/blogs",
   },
 };
 

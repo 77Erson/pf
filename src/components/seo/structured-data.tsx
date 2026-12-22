@@ -1,52 +1,22 @@
-import Script from "next/script";
+import { safeJsonLd } from "@/lib/security";
 import {
+  generateOrganizationSchema,
   generatePersonSchema,
   generateWebsiteSchema,
-  generateServiceSchema,
-  generateFAQSchema,
 } from "@/lib/schema";
 
-export function StructuredData() {
-  const personSchema = generatePersonSchema();
-  const websiteSchema = generateWebsiteSchema();
-  const serviceSchema = generateServiceSchema();
-  const faqSchema = generateFAQSchema();
+/** Renders one JSON-LD block. Server component: the data is in the HTML crawlers receive. */
+export function JsonLd({ data }: { data: unknown }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(data) }} />;
+}
 
+/** Site-wide entity graph: the studio, its founder and the website. */
+export function StructuredData() {
   return (
     <>
-      {/* Person Schema */}
-      <Script
-        id="person-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(personSchema),
-        }}
-      />
-      {/* Website Schema */}
-      <Script
-        id="website-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(websiteSchema),
-        }}
-      />
-      {/* Service Schema */}
-      <Script
-        id="service-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(serviceSchema),
-        }}
-      />
-      {/* FAQ Schema */}
-      <Script
-        id="faq-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema),
-        }}
-      />
+      <JsonLd data={generateOrganizationSchema()} />
+      <JsonLd data={generatePersonSchema()} />
+      <JsonLd data={generateWebsiteSchema()} />
     </>
   );
 }
-

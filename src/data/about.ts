@@ -3,7 +3,7 @@ export const aboutData = {
 
   expertise: `With expertise in Content strategy, Brand building, and Video editing, I've helped brands grow from 8k views per month to 10+ million monthly views, with consistent storytelling and brand-first content, not just individual video edits. I focus on making sure every piece you publish reinforces the same brand, so your audience recognizes you instantly.`,
 
-  passion: `Backed by a 4.9-star rating across 48 client reviews on a leading freelance platform, with 94% rated five stars.`,
+  passion: `Backed by a 4.9-star rating across 50 client reviews on a leading freelance platform, with 94% rated five stars.`,
 
   cta: `Let's create something amazing together!`,
 

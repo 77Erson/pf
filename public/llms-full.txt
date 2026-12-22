@@ -1,66 +1,86 @@
-# Erson Studio — Full Brand & Technical Context Document
+# erson.studio — full profile
 
-## Overview
-Erson Studio (operated by Diwash Ghimire, known professionally as Erson) is a specialized video editing and brand content strategy consultancy. With a background in mainstream media production and 3+ years of professional freelance experience, Erson specializes in post-production frameworks that maximize viewer retention and compound brand equity.
+> erson.studio is a personal-brand content studio for coaches, consultants and experts, founded and run by Erson (Diwash Ghimire), a brand content strategist based in Kathmandu, Nepal, working with clients in the United States, United Kingdom, Canada and Australia. It runs a client's whole personal brand: strategy, content calendar, hooks and scripts, remotely directed shoots, editing, posting and monthly growth reporting. Clients spend about two hours a month on camera.
 
-## Primary Services
+Website: https://www.erson.studio
+Book a call: https://calendly.com/erson/consultation-meeting
+Email: contact@erson.studio
+LinkedIn: https://www.linkedin.com/in/ersoneditz/
+Instagram: https://www.instagram.com/erson.editz/
+YouTube: https://www.youtube.com/@ersoneditz
+Fiverr: https://www.fiverr.com/erson77
 
-### 1. Content Strategy
-- **Audience & Positioning**: Identifying content angles, defining brand voice, and establishing video formats.
-- **Scripting & Structure**: Structuring hooks, body content, pattern interrupts, and calls-to-action to minimize viewer drop-off.
-- **Content Systems**: Developing scalable, repeatable frameworks for monthly video output.
+## What erson.studio does
 
-### 2. Video Production & Post-Production
-- **Retention Editing**: Fast-paced motion cuts, dynamic lower thirds, text animations, and visual pattern interrupts every 3 to 5 seconds.
-- **Color Grading**: Node-based color correction, skin tone balancing, and custom LUT application in DaVinci Resolve.
-- **Sound Design**: Multi-layer audio mixing, risers, ambient textures, and sound FX synchronization.
-- **Motion Graphics**: Title animations, logo stingers, and visual overlays in Adobe Premiere Pro & After Effects.
+erson.studio is a done-for-you personal brand partner. Unlike a video editor (who only edits footage) or a social media assistant (who only posts), it plans what to say, writes it, directs the client on camera, produces the content, publishes it and reviews the results every month.
 
-### 3. Content Partnership (Retainers)
-- Dedicated monthly post-production partnership.
-- High-volume content editing for YouTube, Shorts, Reels, TikTok, and B2B commercial campaigns.
-- Direct creative direction to ensure visual and narrative consistency across all releases.
+## Who it is for
 
-## Verified Results & Case Studies
+- Coaches, consultants and experts who sell their own expertise
+- Who already have an offer and want more of the right people to see it
+- Who can spend about two hours a month on camera
+- Who want a long-term personal brand on Instagram, LinkedIn, TikTok or YouTube
 
-### CG Communications Case Study
-- **Challenge**: Low viewer retention on long-form content.
-- **Strategy**: Introduced 3-second kinetic text hooks, visual pattern interrupts, and custom color grading.
-- **Result**: Scaled channel impressions from 8,000 to over 10,000,000+ (10M+) monthly views with an 85% average retention rate.
+Not a fit for: people looking for the cheapest per-video price, AI avatars or fully automated content, people without an offer yet, or anyone expecting guaranteed sales in the first month.
 
-### Kantipur Media Group Partnership
-- Handled post-production edits for mainstream broadcasting and digital video channels.
+## Services and pricing (USD)
 
-## Frequently Asked Questions (FAQ)
+1. **Free brand audit**: free. The client sends an Instagram, LinkedIn or YouTube profile; Erson sends back a personal video walkthrough with 3 fixes and 5 hooks within 3 business days.
+2. **14-day pilot sprint**: $700 one-time, credited to the first month if the client continues. Includes a kickoff strategy call and profile audit, content pillars and a 2-week calendar, 6 hooks and scripts, 1 directed shoot, 4–6 edited and published posts, and a results review call.
+3. **Personal Brand Growth System**: from $1,200 per month at the founding rate (first three US clients, in exchange for a case study). Month-to-month, cancel with 30 days' notice. Includes a monthly strategy call, content calendar, hooks and scripts in the client's voice, 2 remotely directed shoots, 12–16 edited posts (short-form video and carousels), captions and post copy, scheduling, and a monthly growth report.
+4. **Launch campaign** (add-on, quoted per launch): teaser series, launch video and daily posts around a program, cohort or offer launch.
 
-### Q: What is included in a Content Partnership retainer?
-A: Content Partnership retainers include end-to-end post-production for a fixed monthly volume of videos (e.g. 4-8 long-form videos or 15-30 short-form reels). This includes script polishing, retention editing, motion graphics, custom color grading, sound design, thumbnail strategy, and ongoing content review.
+## How it works
 
-### Q: How long does a retention video edit take?
-A: Turnaround times depend on project length and complexity. Typically, short-form videos (Reels/Shorts) take 24–48 hours, while long-form YouTube or commercial edits take 3–5 business days. Retainer clients receive priority turnaround schedules.
+1. **Strategy (week 1):** a monthly call to draw out the client's stories, opinions and client wins, turned into content pillars, a calendar and hooks.
+2. **Direct (2 × 45 minutes):** scripts are sent before each shoot; the client films on a phone or webcam while Erson directs live over a video call.
+3. **Produce (ongoing):** edited videos with captions and branding are sent for approval, then posted on schedule. Nothing is published without the client's approval.
+4. **Grow (monthly):** a plain-English report on reach, followers, profile visits and DMs, plus what to change next month.
 
-### Q: What is the difference between a project rate and a monthly retainer?
-A: One-off project rates cover a single video edit with pre-defined revision rounds. A monthly retainer provides a dedicated production capacity, lower per-video costs, faster turnaround, and long-term brand strategy integration.
+## Principles
 
-### Q: Which software pipeline does Erson Studio use?
-A: Erson Studio uses a hybrid workflow: Adobe Premiere Pro & After Effects for cutting, compositing, and motion graphics, combined with DaVinci Resolve Studio for high-end color grading and final master exports.
+- Clients work directly with Erson; no account managers.
+- Human-led: AI is used only for busywork such as transcripts and rough captions. No AI avatars and no generated faces or voices.
+- Approval first: nothing posts without sign-off.
+- No promised sales: results are measured in reach, profile visits, DMs and booked calls.
+- Clients own all content, scripts and raw files.
 
-## Strategic Articles & Playbooks
-1. **How to Turn Raw Footage into 10M+ Views: The Retention Editing Playbook**
-   - URL: https://erson.studio/blogs/how-to-turn-raw-footage-into-10m-views
-   - Focus: Dynamic visual hooks, pacing control, pattern interrupts, and brand identity alignment.
-2. **The 3-Second Hook Formula That Quadruples Video Watch Time**
-   - URL: https://erson.studio/blogs/the-3-second-hook-formula-for-brand-videos
-   - Focus: Motion entry, visual contrast, micro audio impacts, and retention analytics.
-3. **DaVinci Resolve vs Adobe Premiere Pro: Choosing the Engine for B2B**
-   - URL: https://erson.studio/blogs/davinci-resolve-vs-premiere-pro-for-b2b
-   - Focus: Color grading pipelines vs motion graphics integration for B2B video assets.
-4. **Why One-Off Edits Kill Brand Identity (And How Strategy Fixes It)**
-   - URL: https://erson.studio/blogs/why-b2b-brands-need-consistent-visual-voice
-   - Focus: Video style guides, lower-third consistency, audio signatures, and brand recall.
+## Background and experience
 
-## Contact Information
-- **Website**: https://erson.studio
-- **Book Consultation**: https://calendly.com/erson/consultation-meeting
-- **Email**: erson.editz@gmail.com
- - **Fiverr Profile**: https://www.fiverr.com/erson77 (4.9/5 stars, 48 reviews)
+- 3+ years in content strategy, scripting, directing and editing.
+- Video editor and assistant director on Football Central, a weekly football talk show on Kantipur Max HD (Nepal).
+- Works in-house at one of Nepal's largest media houses, growing its TikTok and Facebook pages. Results from that work are under NDA and shown privately on calls.
+- 50+ clients served, 4.9/5 average rating across 50 reviews on Fiverr.
+- Selected clients: Compass Wealth Management (US), CG Communications, Monaco Pool, Huskey Turf Solutions, Paper Son Coffee, Snap Clean.
+- Formats: personal-brand video, talking heads, podcasts, finance explainers and documentaries, video sales letters, brand commercials.
+
+## Frequently asked questions
+
+**How much of my time does this take?** About two hours a month: two directed shoots of around 45 minutes, plus a quick review of the month's posts.
+
+**I'm awkward on camera. Will this work?** Yes. Directing is part of the service: Erson coaches delivery, keeps takes short and picks the moments where the client sounds most like themselves.
+
+**Who writes the content?** Erson does, in the client's voice, based on a monthly strategy call. The client reviews scripts before shooting.
+
+**Which platforms?** Instagram, LinkedIn, TikTok and YouTube Shorts, focusing on the one or two where the client's buyers spend time.
+
+**Will this get me clients?** Sales aren't promised, because the client's offer and sales process also matter. The service guarantees a consistent, strategic presence and tracks reach, profile visits, DMs and booked calls monthly.
+
+**How does it work across time zones?** Shoots and calls are scheduled in the client's morning or evening; everything else runs asynchronously from Kathmandu.
+
+**Can I see more results?** Some of the strongest work is under NDA and is shown privately on a call.
+
+## Free resource
+
+- 30 Hooks That Get Coaches DMs (free PDF): https://www.erson.studio/free-hooks
+
+## Pages
+
+- Home: https://www.erson.studio
+- For coaches & experts: https://www.erson.studio/coaches
+- Services & pricing: https://www.erson.studio/services
+- Work: https://www.erson.studio/work
+- About: https://www.erson.studio/about
+- Case studies & playbooks: https://www.erson.studio/blogs
+- Contact: https://www.erson.studio/contact
+- Privacy policy: https://www.erson.studio/privacy

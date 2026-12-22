@@ -1,117 +1,47 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { clients } from "@/data/agency";
 
 export function Organizations() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  const organizations = [
-    {
-      name: "Kantipur Media Group",
-      logo: "/image/kantipur-media-group.webp",
-      href: "https://kmg.com.np/",
-    },
-    {
-      name: "Uptrendly Media",
-      logo: "/image/uptrendly-media.webp",
-      href: "https://www.uptrendly.com/",
-    },
-    {
-      name: "CG Communications",
-      logo: "/image/cg-communications.webp",
-      href: "https://cgnet.com.np/",
-    },
-    {
-      name: "Compass Wealth Management",
-      logo: "/image/compass-wealth-management.webp",
-      href: "https://www.compasswm.net/",
-    },
-    {
-      name: "Xtreme Energy Drink",
-      logo: "/image/xtreme.webp",
-      href: "https://www.instagram.com/xtreme_energydrink/?hl=en",
-    },
-    {
-      name: "Monaco Pool",
-      logo: "/image/monaco-pool.webp",
-      href: "https://monacopool.com/",
-    },
-    {
-      name: "Huskey Turf Solutions",
-      logo: "/image/huskey-turf-solutions.webp",
-      href: "https://www.huskeyturf.com/",
-    },
-    {
-      name: "Paper Son Coffee",
-      logo: "/image/paper-son-coffee.webp",
-      href: "https://papersoncoffee.com/",
-    },
-    {
-      name: "Snap Clean",
-      logo: "/image/snap-clean.webp",
-      href: "https://snapcleanhome.com/",
-    },
-  ];
-
-  const scrollingOrganizations = [...organizations, ...organizations];
+  const loop = [...clients, ...clients];
 
   return (
-    <section id="organizations" className="section bg-secondary/30" ref={ref}>
-      <div className="container-custom">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16 max-w-3xl mx-auto"
-        >
-          <span className="text-accent text-sm font-medium uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/20">
-            Partners
-          </span>
-          <h2 className="section-heading mt-4">
-            Associated <span className="text-accent">Organizations</span>
-          </h2>
-          <p className="section-subheading mx-auto mt-4">
-            Proud to have collaborated with these amazing organizations.
-          </p>
-        </motion.div>
+    <section id="clients" className="py-12 md:py-14 border-b border-border">
+      <div className="container-custom grid md:grid-cols-[220px_1fr] gap-6 md:gap-10 items-center">
+        <p className="label-mono leading-relaxed">
+          <span className="text-accent">Selected</span> brands &amp; media teams I&rsquo;ve made content for
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="w-full overflow-hidden rounded-2xl border border-border bg-card"
-        >
-          <div className="organization-ticker relative overflow-hidden bg-background/60 py-4">
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-card to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-card to-transparent" />
+        <div className="organization-ticker relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-background to-transparent" />
 
-            <div className="flex w-max animate-organization-scroll gap-6 pr-6">
-              {scrollingOrganizations.map((organization, index) => (
-                <motion.a
-                  key={`${organization.name}-${index}`}
-                  href={organization.href}
+          <ul className="flex w-max animate-organization-scroll gap-4 pr-4">
+            {loop.map((client, index) => (
+              <li key={`${client.name}-${index}`} aria-hidden={index >= clients.length}>
+                <a
+                  href={client.href}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-2xl border border-accent/25 bg-accent/15 shadow-md shadow-accent/5 transition-transform duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-accent/20 md:h-24 md:w-24"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.25 + index * 0.04 }}
-                  aria-label={`Visit ${organization.name}`}
+                  tabIndex={index >= clients.length ? -1 : 0}
+                  className="group flex items-center gap-3 rounded-md border border-border bg-card px-3 py-2.5 transition-colors hover:border-accent/60"
                 >
-                  <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-background/95 p-2.5 ring-1 ring-border/70 shadow-sm md:h-16 md:w-16">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-paper p-1.5">
                     <img
-                      alt={`${organization.name} client logo - Video Production & Strategy Partner`}
-                      src={organization.logo}
+                      src={client.logo}
+                      alt={`${client.name} logo`}
                       className="max-h-full max-w-full object-contain"
+                      loading="lazy"
                     />
                   </span>
-                </motion.a>
-              ))}
-            </div>
-          </div>
-        </motion.div>
+                  <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground group-hover:text-foreground">
+                    {client.name}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

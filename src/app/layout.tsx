@@ -1,26 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk, Fraunces } from "next/font/google";
+import { Mukta, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { GoogleAnalytics, GoogleTagManager, GTMNoScript } from "@/components/analytics/google-analytics";
 import { FacebookPixel, MicrosoftClarity } from "@/components/analytics/tracking-pixels";
 import { StructuredData } from "@/components/seo/structured-data";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+const mukta = Mukta({
+  subsets: ["latin", "devanagari"],
+  weight: ["400", "500", "700"],
+  variable: "--font-mukta",
   display: "swap",
 });
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
+  weight: ["500", "700"],
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  weight: ["400", "700"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -30,43 +33,33 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#F3EEE4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0F12" },
   ],
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://erson.studio"),
+  metadataBase: new URL("https://www.erson.studio"),
   title: {
-    default: "Erson | Brand Content Strategist & Professional Video Editor",
-    template: "%s | Erson",
+    default: "erson.studio | Personal-Brand Partner for Coaches & Experts",
+    template: "%s | erson.studio",
   },
   description:
-    "I help businesses turn raw footage into content that drives watch time, conversions, and brand recall. 3+ years of professional video editing with a mainstream media background.",
+    "Strategy, content calendar, hooks and scripts, directed shoots, editing and posting for coaches, consultants and experts. You show up on camera twice a month; we run your personal brand.",
   keywords: [
-    "video editor",
-    "video editing portfolio",
-    "professional video editing",
-    "social media videos",
-    "YouTube editing",
-    "storytelling",
-    "video production",
-    "quality edits",
-    "cinematic videos",
-    "video montage",
-    "video editing services",
-    "Diwash Ghimire",
-    "Erson",
+    "personal brand agency for coaches",
+    "content strategist for coaches",
+    "personal brand content strategy",
+    "coach content marketing",
+    "content agency for consultants",
+    "Instagram content for coaches",
+    "LinkedIn personal brand",
+    "short-form video strategy",
+    "brand content strategist",
     "erson.studio",
-    "freelance editor",
-    "Adobe Premiere Pro",
-    "DaVinci Resolve",
-    "color grading",
-    "motion graphics",
-    "Nepal video editor",
-    "hire video editor",
+    "Erson",
   ],
-  authors: [{ name: "Erson", url: "https://erson.studio" }],
+  authors: [{ name: "Erson", url: "https://www.erson.studio" }],
   creator: "Erson",
   publisher: "Erson",
   formatDetection: {
@@ -75,32 +68,32 @@ export const metadata: Metadata = {
     telephone: false,
   },
   category: "Video Production",
-  classification: "Portfolio",
+  classification: "Agency",
   referrer: "origin-when-cross-origin",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://erson.studio",
+    url: "https://www.erson.studio",
     siteName: "Erson Studio",
-    title: "Erson | Brand Content Strategist & Professional Video Editor",
+    title: "erson.studio | Personal-Brand Partner for Coaches & Experts",
     description:
-      "I help businesses turn raw footage into content that drives watch time, conversions, and brand recall. Available for retainer partnerships worldwide.",
+      "Strategy, content calendar, hooks and scripts, directed shoots, editing and posting for coaches, consultants and experts. You show up on camera twice a month; we run your personal brand.",
     images: [
       {
-        url: "/images/Resolve.jpg",
+        url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Erson - Brand Content Strategist",
-        type: "image/jpeg",
+        alt: "erson.studio, personal-brand partner for coaches and experts",
+        type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Erson — Brand Content Strategist",
+    title: "erson.studio | Personal-Brand Partner for Coaches & Experts",
     description:
-      "I help businesses turn raw footage into content that drives watch time, conversions, and brand recall. 3+ years of experience.",
-    images: ["/images/Resolve.jpg"],
+      "Strategy, content calendar, hooks and scripts, directed shoots, editing and posting for coaches, consultants and experts. You show up on camera twice a month; we run your personal brand.",
+    images: ["/og-image.png"],
     creator: "@ersoneditz",
   },
   robots: {
@@ -117,7 +110,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://erson.studio",
+    canonical: "https://www.erson.studio",
   },
   verification: {
     google: "7-gSlNhswYG3pHYbG_SG0svt1I10snAK86pF6K-8Zyw",
@@ -151,7 +144,7 @@ export default function RootLayout({
         {/* Favicon and App Icons */}
         <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png" />
-        <link rel="icon" href="/favicon.png" sizes="16x16" type="image/png" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
         <link rel="manifest" href="/manifest.json" />
 
@@ -169,15 +162,15 @@ export default function RootLayout({
         {clarityId && <MicrosoftClarity projectId={clarityId} />}
       </head>
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${fraunces.variable} font-sans`}
+        className={`${mukta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans`}
       >
         {/* GTM NoScript fallback */}
         {gtmId && <GTMNoScript containerId={gtmId} />}
 
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="dark"
+          enableSystem={false}
           disableTransitionOnChange={false}
         >
           {children}

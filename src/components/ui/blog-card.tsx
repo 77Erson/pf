@@ -3,9 +3,8 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar, Clock, Eye, Building2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BlogPost } from "@/data/blogs";
-import { cn } from "@/lib/utils";
 
 interface BlogCardProps {
   blog: BlogPost;
@@ -14,82 +13,54 @@ interface BlogCardProps {
 
 export function BlogCard({ blog, index = 0 }: BlogCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 25 }}
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className={cn(
-        "group relative flex flex-col rounded-3xl bg-card border border-border overflow-hidden",
-        "card-hover shadow-soft transition-all duration-300"
-      )}
+      transition={{ duration: 0.45, delay: index * 0.08 }}
+      className="group relative flex flex-col panel overflow-hidden card-hover"
     >
-      {/* Cover Picture */}
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-secondary">
         <Image
           src={blog.coverImage}
           alt={blog.title}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-
-        {/* Category Badge */}
-        <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-semibold bg-accent text-accent-foreground shadow-md">
+        <span className="absolute top-3 left-3 bg-accent text-accent-foreground px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.15em]">
           {blog.category}
         </span>
-
-        {/* Brand Badge */}
-        {blog.brand?.name && (
-          <span className="absolute top-4 right-4 px-2.5 py-1 rounded-full text-[11px] font-bold bg-background/85 backdrop-blur-md border border-border/80 text-foreground shadow-md flex items-center gap-1.5">
-            <Building2 className="w-3 h-3 text-accent" />
-            {blog.brand.name}
-          </span>
-        )}
       </div>
 
-      {/* Card Content */}
-      <div className="flex flex-col flex-1 p-6 space-y-4">
-        {/* Basic info / Stats bar */}
-        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-accent" />
-            {blog.date}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-accent" />
-            {blog.readTime}
-          </span>
-          
-        </div>
+      <div className="flex flex-col flex-1 p-5 md:p-6 gap-3">
+        <p className="label-mono">
+          {blog.brand?.name ? `${blog.brand.name} · ` : ""}
+          {blog.readTime}
+        </p>
 
-        {/* Basic Title */}
-        <h3 className="font-display text-xl font-bold line-clamp-2 group-hover:text-accent transition-colors leading-snug">
-          <Link href={`/blogs/${blog.slug}`}>
+        <h3 className="font-display text-xl font-bold leading-snug line-clamp-2 group-hover:text-accent transition-colors">
+          <Link href={`/blogs/${blog.slug}`} className="after:absolute after:inset-0">
             {blog.title}
           </Link>
         </h3>
 
-        {/* Excerpt */}
-        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed flex-1">
+        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 flex-1">
           {blog.excerpt}
         </p>
 
-        {/* See More Link */}
-        <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-          <span className="text-xs text-muted-foreground font-medium">
-            By {blog.author.name}
-          </span>
-          <Link
-            href={`/blogs/${blog.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:gap-2.5 transition-all"
-          >
-            <span>See More</span>
+        {blog.brand?.stats && (
+          <p className="font-mono text-xs font-bold text-accent">{blog.brand.stats}</p>
+        )}
+
+        <div className="pt-3 border-t border-border flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em]">
+          <span className="text-muted-foreground">{blog.date}</span>
+          <span className="inline-flex items-center gap-1.5 text-accent group-hover:gap-2.5 transition-all">
+            Read breakdown
             <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          </span>
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }
