@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { siteConfig, FiverrIcon } from "@/data/site-config";
+import { siteConfig } from "@/data/site-config";
 import { Logo } from "@/components/brand/logo";
 import { StudioClock } from "@/components/ui/studio-clock";
 
@@ -41,27 +41,28 @@ export function Footer() {
           </p>
           <p className="mt-2 text-sm text-paper/40" lang="ne">काठमाडौंमा बनेको</p>
           <div className="mt-6 flex gap-2">
-            {siteConfig.social.map((social) => (
+            {[
+              ...siteConfig.social.map((s) => ({ name: s.name, url: s.url })),
+              { name: "Fiverr", url: siteConfig.fiverrUrl },
+            ].map((social) => (
               <a
                 key={social.name}
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={social.name}
-                className="h-9 w-9 inline-flex items-center justify-center rounded-md border border-white/15 text-paper/75 hover:border-countdown hover:text-countdown transition-colors"
+                title={social.name}
+                className="h-10 w-10 inline-flex items-center justify-center rounded-md border border-white/15 bg-white/5 hover:border-countdown hover:bg-white/10 transition-colors"
               >
-                <social.icon className="h-4 w-4" />
+                <img
+                  src={`/icons/${social.name.toLowerCase()}.svg`}
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 object-contain"
+                />
               </a>
             ))}
-            <a
-              href={siteConfig.fiverrUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Fiverr"
-              className="h-9 w-9 inline-flex items-center justify-center rounded-md border border-white/15 text-paper/75 hover:border-countdown hover:text-countdown transition-colors"
-            >
-              <FiverrIcon />
-            </a>
           </div>
         </div>
 
@@ -101,7 +102,7 @@ export function Footer() {
           © {year} ERSON.STUDIO · KATHMANDU ·{" "}
           <Link href="/privacy" className="hover:text-countdown">PRIVACY</Link>
         </p>
-        <p>WE EDIT WHAT YOU SAY. WE DON&rsquo;T GIVE FINANCIAL ADVICE.</p>
+        <p>HUMAN-LED PERSONAL BRANDS FOR COACHES &amp; EXPERTS.</p>
       </div>
     </footer>
   );

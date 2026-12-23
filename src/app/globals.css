@@ -67,8 +67,9 @@
     @apply border-border;
   }
 
+  /* No global smooth scrolling: it fights Next.js's scroll-to-top on page
+     changes and can leave the page scrolled to the bottom. */
   html {
-    @apply scroll-smooth;
     scroll-padding-top: 5rem;
   }
 

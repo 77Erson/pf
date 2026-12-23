@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Linkedin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { buildInPublic, proofSlots } from "@/data/agency";
 import { SectionHeader } from "@/components/ui/section-header";
 
@@ -9,9 +9,7 @@ export function BuildInPublic() {
     <section className="py-12 md:py-16">
       <div className="container-custom">
         <div className="grid md:grid-cols-[auto_1fr_auto] gap-6 items-center rounded-lg border border-border bg-card p-7 md:p-9">
-          <span className="flex h-14 w-14 items-center justify-center rounded-md bg-[#0A66C2] text-white">
-            <Linkedin className="h-6 w-6" />
-          </span>
+          <img src="/icons/linkedin.svg" alt="LinkedIn" width={56} height={56} className="h-14 w-14" />
           <div>
             <p className="label-mono">Build in public</p>
             <p className="mt-2 font-display text-2xl font-bold">{buildInPublic.title}</p>
